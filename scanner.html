@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student QR Attendance with Time In/Out</title>
+   
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+    :root {
+        --primary: #4b6cb7;
+        --primary-dark: #182848;
+        --accent: #0f9d58;
+        --danger: #db4437;
+        --warning: #ffc107;
+        --info: #2196f3;
+        --bg: #e0eafc;
+        --bg2: #cfdef3;
+        --white: #fff;
+        --shadow: 0 8px 32px rgba(44, 62, 80, 0.08);
+        --radius: 18px;
+        --transition: 0.25s cubic-bezier(.4,0,.2,1);
+    }
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+        background: linear-gradient(120deg, var(--bg) 0%, var(--bg2) 100%);
+        color: #222;
+        min-height: 100vh;
+        padding: 0;
+        overflow-x: hidden;
+    }
+    .container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 32px;
+        background: var(--white);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        position: relative;
+        animation: fadeIn 1s;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(40px);}
+        to { opacity: 1; transform: none;}
+    }
+    header {
+        text-align: center;
+        margin-bottom: 36px;
+        padding: 32px 0 24px 0;
+        background: linear-gradient(270deg, var(--primary), var(--primary-dark), var(--primary));
+        background-size: 600% 600%;
+        color: var(--white);
+        border-radius: 14px;
+        box-shadow: 0 4px 24px rgba(44, 62, 80, 0.10);
+        position: relative;
+        overflow: hidden;
+        animation: gradientBG 8s ease infinite;
+    }
+    @keyframes gradientBG {
+        0% {background-position:0% 50%}
+        50% {background-position:100% 50%}
+        100% {background-position:0% 50%}
+    }
+    h1 {
+        font-size: 2.6rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.10);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        animation: popIn 1s;
+    }
+    @keyframes popIn {
+        0% {transform: scale(0.8);}
+        80% {transform: scale(1.05);}
+        100% {transform: scale(1);}
+    }
+    .description {
+        font-size: 1.15rem;
+        opacity: 0.92;
+        margin: 0 auto;
+        max-width: 500px;
+        letter-spacing: 0.2px;
+        animation: fadeIn 1.5s;
+    }
+    .main-content {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 32px;
+        margin-bottom: 32px;
+    }
+    .input-section, .output-section {
+        background: #f7fafd;
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(44, 62, 80, 0.06);
+        padding: 28px 24px;
+        min-width: 320px;
+        transition: box-shadow var(--transition), transform var(--transition);
+        position: relative;
+    }
+    .input-section { flex: 1.1; }
+    .output-section { flex: 2; }
+    .input-section:hover, .output-section:hover, .scanner-section:hover {
+        box-shadow: 0 12px 32px rgba(44, 62, 80, 0.16);
+        transform: translateY(-2px) scale(1.01);
+        z-index: 2;
+    }
+    h2 {
+        font-size: 1.3rem;
+        margin-bottom: 18px;
+        color: #2c3e50;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        letter-spacing: 0.5px;
+        animation: fadeIn 1.2s;
+    }
+    h2 i { color: var(--primary); }
+    .instructions {
+        background: #eaf6fb;
+        padding: 18px 18px 10px 18px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        font-size: 0.98rem;
+        border-left: 4px solid var(--primary);
+        box-shadow: 0 1px 6px rgba(44, 62, 80, 0.04);
+        animation: fadeIn 1.3s;
+    }
+    .instructions h3 {
+        color: #2c3e50;
+        margin-bottom: 8px;
+        font-size: 1.05rem;
+    }
+    .instructions ul { padding-left: 20px; }
+    .instructions li { margin-bottom: 7px; }
+    .instructions li::before {
+        content: '•';
+        color: var(--primary);
+        font-weight: bold;
+        margin-left: -1em;
+        display: inline-block;
+        width: 1em;
+    }
+    .format-example {
+        display: block;
+        background: #dbeafe;
+        padding: 10px;
+        border-radius: 7px;
+        margin: 10px 0;
+        font-family: monospace;
+        border: 1px dashed var(--primary);
+        color: #1e293b;
+        font-size: 0.98em;
+        animation: fadeIn 1.4s;
+    }
+    .form-group { margin-bottom: 18px; }
+    label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 600;
+        color: #2c3e50;
+        letter-spacing: 0.2px;
+    }
+    textarea {
+        width: 100%;
+        height: 180px;
+        padding: 13px;
+        border: 1.5px solid #dbeafe;
+        border-radius: 8px;
+        font-size: 15px;
+        background: #f9fafc;
+        transition: border var(--transition), box-shadow var(--transition);
+        resize: vertical;
+        min-height: 100px;
+        max-height: 400px;
+    }
+    textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px #b6c6e6;
+        background: #fff;
+    }
+    button {
+        background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: var(--white);
+        border: none;
+        padding: 12px 0;
+        font-size: 15px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+        transition: background var(--transition), box-shadow var(--transition), transform 0.1s;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+    button:after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 0;
+        height: 0;
+        background: rgba(255,255,255,0.15);
+        border-radius: 100%;
+        transform: translate(-50%, -50%);
+        transition: width 0.4s cubic-bezier(.4,0,.2,1), height 0.4s cubic-bezier(.4,0,.2,1);
+        z-index: 0;
+    }
+    button:active:after {
+        width: 200%;
+        height: 500%;
+    }
+    button:hover {
+        background: linear-gradient(90deg, var(--primary-dark) 0%, var(--primary) 100%);
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 4px 16px rgba(44, 62, 80, 0.13);
+    }
+    .secondary-btn {
+        background: linear-gradient(90deg, #f5f7fa 0%, #c3cfe2 100%);
+        color: #2c3e50;
+        border: 1px solid #dbeafe;
+    }
+    .secondary-btn:hover {
+        background: #e0eafc;
+        color: #222;
+    }
+    .export-btn {
+        background: linear-gradient(90deg, var(--accent) 0%, #0a7e48 100%);
+    }
+    .export-btn:hover {
+        background: linear-gradient(90deg, #0a7e48 0%, var(--accent) 100%);
+    }
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 8px;
+    }
+    .sheets-config {
+        background: #eafaf1;
+        padding: 16px 18px;
+        border-radius: 10px;
+        margin-top: 18px;
+        border-left: 4px solid var(--accent);
+        box-shadow: 0 1px 6px rgba(44, 62, 80, 0.04);
+        animation: fadeIn 1.5s;
+    }
+    .sheets-config h3 {
+        color: var(--accent);
+        margin-bottom: 10px;
+        font-size: 1.05rem;
+    }
+    .config-input {
+        width: 100%;
+        padding: 10px;
+        border: 1.5px solid #dbeafe;
+        border-radius: 7px;
+        margin-bottom: 8px;
+        font-size: 15px;
+        background: #f9fafc;
+        transition: border var(--transition);
+    }
+    .config-input:focus {
+        border-color: var(--accent);
+        background: #fff;
+    }
+    .qr-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 18px;
+        margin-top: 18px;
+        min-height: 180px;
+    }
+    .qr-card {
+        background: var(--white);
+        border-radius: 10px;
+        padding: 12px 8px 10px 8px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(44, 62, 80, 0.07);
+        border: 1px solid #e5e7eb;
+        transition: box-shadow var(--transition), transform var(--transition);
+        position: relative;
+        animation: cardPop 0.6s cubic-bezier(.4,0,.2,1);
+    }
+    @keyframes cardPop {
+        0% {transform: scale(0.7) translateY(40px); opacity: 0;}
+        80% {transform: scale(1.05);}
+        100% {transform: scale(1) translateY(0); opacity: 1;}
+    }
+    .qr-card:hover {
+        box-shadow: 0 6px 20px rgba(44, 62, 80, 0.13);
+        transform: translateY(-3px) scale(1.03);
+        z-index: 2;
+    }
+    .qr-card::after {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 3px;
+        background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+        border-radius: 10px 10px 0 0;
+    }
+    .qr-code {
+        margin-bottom: 10px;
+        padding: 7px;
+        background: #f7fafd;
+        border-radius: 7px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 120px;
+        animation: fadeIn 1.2s;
+    }
+    .student-info {
+        font-size: 0.93rem;
+        margin-top: 4px;
+    }
+    .student-id {
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 2px;
+        letter-spacing: 0.2px;
+    }
+    .student-name {
+        color: #7f8c8d;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 0.97em;
+    }
+    .message {
+        padding: 13px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        text-align: center;
+        display: none;
+        font-weight: 500;
+        box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+        font-size: 1rem;
+        animation: fadeIn 0.7s;
+    }
+    .success {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    .error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    .info {
+        background-color: #e3f2fd;
+        color: #1565c0;
+        border: 1px solid #90caf9;
+    }
+    .scanner-section {
+        margin-top: 32px;
+        background: #f7fafd;
+        padding: 28px 24px;
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(44, 62, 80, 0.06);
+        transition: box-shadow var(--transition);
+        animation: fadeIn 1.4s;
+    }
+    #reader {
+        width: 100%;
+        margin: 0 auto;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+        background: var(--white);
+        min-height: 220px;
+        animation: fadeIn 1.5s;
+    }
+    #reader__scan_region { margin: 0 auto; }
+    #html5-qrcode-anchor-scan-type-change { display: none !important; }
+    .scan-result {
+        margin-top: 18px;
+        padding: 16px;
+        border-radius: 8px;
+        background-color: #f8f9fa;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+        display: none;
+        font-size: 1.05rem;
+        animation: fadeIn 0.7s;
+    }
+    .time-in {
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+    }
+    .time-out {
+        background-color: #fff3cd;
+        border: 1px solid #ffeeba;
+        color: #856404;
+    }
+    .confirmation-dialog {
+        position: fixed;
+        top: 0; left: 0; width: 100vw; height: 100vh;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+        animation: fadeIn 0.5s;
+    }
+    .confirmation-dialog.active {
+        opacity: 1;
+        pointer-events: all;
+        animation: dialogPop 0.4s;
+    }
+    @keyframes dialogPop {
+        0% {transform: scale(0.8);}
+        80% {transform: scale(1.05);}
+        100% {transform: scale(1);}
+    }
+    .confirmation-content {
+        background: var(--white);
+        padding: 28px 20px;
+        border-radius: 14px;
+        box-shadow: 0 8px 32px rgba(44, 62, 80, 0.18);
+        max-width: 350px;
+        width: 95%;
+        text-align: center;
+        animation: fadeIn 0.7s;
+        position: relative;
+    }
+    .confirmation-content h3 {
+        margin-bottom: 10px;
+        color: #2c3e50;
+        font-size: 1.15rem;
+        letter-spacing: 0.2px;
+    }
+    .confirmation-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+        justify-content: center;
+    }
+    .confirmation-buttons button {
+        flex: 1;
+        margin: 0;
+        padding: 10px 0;
+        font-size: 1rem;
+        min-width: 0;
+    }
+    .time-in-btn {
+        background: linear-gradient(90deg, var(--accent) 0%, #0a7e48 100%);
+    }
+    .time-in-btn:hover {
+        background: linear-gradient(90deg, #0a7e48 0%, var(--accent) 100%);
+    }
+    .time-out-btn {
+        background: linear-gradient(90deg, var(--danger) 0%, #c53929 100%);
+    }
+    .time-out-btn:hover {
+        background: linear-gradient(90deg, #c53929 0%, var(--danger) 100%);
+    }
+    .cancel-btn {
+        background: linear-gradient(90deg, #f5f7fa 0%, #c3cfe2 100%);
+        color: #2c3e50;
+    }
+    .cancel-btn:hover {
+        background: #e0eafc;
+        color: #222;
+    }
+    .student-details {
+        margin: 10px 0;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 7px;
+        animation: fadeIn 0.8s;
+    }
+    .student-details p {
+        margin: 5px 0;
+        font-weight: 500;
+    }
+    /* Floating Action Button (FAB) */
+    .fab {
+        position: fixed;
+        bottom: 32px;
+        right: 32px;
+        width: 56px;
+        height: 56px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: var(--white);
+        border-radius: 50%;
+        box-shadow: 0 4px 16px rgba(44, 62, 80, 0.18);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        cursor: pointer;
+        z-index: 2000;
+        transition: background var(--transition), box-shadow var(--transition), transform 0.18s;
+        opacity: 0.85;
+        animation: fadeIn 1.7s;
+    }
+    .fab:hover {
+        background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+        box-shadow: 0 8px 32px rgba(44, 62, 80, 0.22);
+        transform: scale(1.08);
+        opacity: 1;
+    }
+    /* Responsive */
+    @media (max-width: 900px) {
+        .main-content { flex-direction: column; }
+        .input-section, .output-section { min-width: 0; }
+        .qr-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+    }
+    @media (max-width: 600px) {
+        .container { padding: 8px; }
+        header { padding: 18px 0 12px 0; }
+        h1 { font-size: 1.4rem; }
+        .main-content { gap: 12px; }
+        .input-section, .output-section, .scanner-section { padding: 12px 6px; }
+        .qr-grid { gap: 8px; }
+        .fab { right: 12px; bottom: 12px; width: 44px; height: 44px; font-size: 1.4rem;}
+    }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-qrcode"></i> Student QR Attendance System</h1>
+            <p class="description">Generate QR codes and track time in/out with Google Sheets</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="input-section">
+                <h2><i class="fas fa-pen-to-square"></i> Input Student Data</h2>
+                
+                <div class="instructions">
+                    <h3><i class="fas fa-info-circle"></i> Instructions:</h3>
+                    <ul>
+                        <li>Enter one student per line</li>
+                        <li>Format: <strong>ID, Name</strong> OR <strong>ID Name</strong></li>
+                        <li>Examples:</li>
+                    </ul>
+                    <span class="format-example">00001, Kenneth Esperanza</span>
+                    <span class="format-example">00002 Clyde Perez</span>
+                    <ul>
+                        <li>You can enter up to 50 students</li>
+                    </ul>
+                </div>
+                
+                <div class="form-group">
+                    <label for="studentData">Student Information:</label>
+                    <textarea id="studentData" placeholder="Enter student data here&#10;Example:&#10;00001, Kenneth Esperanza&#10;00002 Clyde Perez"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <button id="generateBtn"><i class="fas fa-qrcode"></i> Generate QR Codes</button>
+                </div>
+                
+                <div class="action-buttons">
+                    <button id="clearBtn" class="secondary-btn"><i class="fas fa-trash"></i> Clear All</button>
+                    <button id="sampleBtn" class="secondary-btn"><i class="fas fa-vial"></i> Load Sample Data</button>
+                </div>
+                
+                <div class="sheets-config">
+                    <h3><i class="fas fa-gear"></i> Google Sheets Configuration</h3>
+                    <input type="text" id="sheetId" class="config-input" placeholder="Google Sheet ID (from URL)">
+                    <input type="text" id="sheetName" class="config-input" placeholder="Attendance Sheet Name (default: Attendance)">
+                    <input type="text" id="scriptUrl" class="config-input" placeholder="Apps Script URL (required)">
+                    <button id="exportBtn" class="export-btn"><i class="fas fa-table"></i> Export to Google Sheets</button>
+                    <p style="font-size: 12px; margin-top: 10px;">
+                        Note: You need to create and deploy a Google Apps Script first.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="output-section">
+                <h2><i class="fas fa-qrcode"></i> Generated QR Codes</h2>
+                
+                <div id="message" class="message"></div>
+                
+                <div id="qrContainer" class="qr-grid">
+                    <p id="placeholder">QR codes will appear here after generation.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="scanner-section">
+            <h2><i class="fas fa-camera"></i> QR Code Scanner</h2>
+            <div id="reader"></div>
+            <div id="scanResult" class="scan-result">
+                <h3>Scan Result</h3>
+                <p id="resultText"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Dialog -->
+    <div class="confirmation-dialog" id="confirmationDialog">
+        <div class="confirmation-content">
+            <h3><i class="fas fa-question-circle"></i> Attendance Action</h3>
+            <div class="student-details">
+                <p id="dialogStudentId">ID: -</p>
+                <p id="dialogStudentName">Name: -</p>
+            </div>
+            <p>Please select the action for this student:</p>
+            <div class="confirmation-buttons">
+                <button class="time-in-btn" id="timeInBtn"><i class="fas fa-sign-in-alt"></i> Time In</button>
+                <button class="time-out-btn" id="timeOutBtn"><i class="fas fa-sign-out-alt"></i> Time Out</button>
+                <button class="cancel-btn" id="cancelBtn"><i class="fas fa-times"></i> Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button for scroll-to-top -->
+    <div class="fab" id="scrollTopFab" title="Back to Top">
+        <i class="fas fa-arrow-up"></i>
+    </div>
+
+   
+      <!-- Include the html5-qrcode library -->
+    
+   
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+      <script src="https://unpkg.com/html5-qrcode/minified/html5-qrcode.min.js"></script>
+    <script>
+document.addEventListener('DOMContentLoaded', function() {
+    // All your JavaScript code goes here
+    const studentDataTextarea = document.getElementById('studentData');
+    const generateBtn = document.getElementById('generateBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const sampleBtn = document.getElementById('sampleBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const qrContainer = document.getElementById('qrContainer');
+    const messageDiv = document.getElementById('message');
+    const sheetIdInput = document.getElementById('sheetId');
+    const sheetNameInput = document.getElementById('sheetName');
+    const scriptUrlInput = document.getElementById('scriptUrl');
+    const scanResultDiv = document.getElementById('scanResult');
+    const resultText = document.getElementById('resultText');
+    const confirmationDialog = document.getElementById('confirmationDialog');
+    const timeInBtn = document.getElementById('timeInBtn');
+    const timeOutBtn = document.getElementById('timeOutBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const dialogStudentId = document.getElementById('dialogStudentId');
+    const dialogStudentName = document.getElementById('dialogStudentName');
+    const fab = document.getElementById('scrollTopFab');
+    
+    let students = [];
+    let qrCodeDataUrls = {};
+    let html5QrcodeScanner = null;
+    let currentScannedStudent = null;
+    
+    // Initialize QR scanner
+    function initScanner() {
+        if (typeof Html5Qrcode === 'undefined') {
+            showMessage('QR Scanner library not loaded. Please refresh the page.', 'error');
+            return;
+        }
+        
+        if (html5QrcodeScanner) {
+            try {
+                html5QrcodeScanner.clear();
+            } catch (e) {
+                console.log("Clearing scanner:", e);
+            }
+        }
+        
+        html5QrcodeScanner = new Html5Qrcode("reader");
+        
+        html5QrcodeScanner.start(
+            { facingMode: "environment" },
+            {
+                fps: 10,
+                qrbox: { width: 250, height: 250 }
+            },
+            onScanSuccess,
+            onScanFailure
+        ).catch(err => {
+            console.error("Error starting scanner:", err);
+            showMessage('Error starting scanner: ' + err, 'error');
+        });
+    }
+    
+    // Handle successful scan
+    function onScanSuccess(decodedText, decodedResult) {
+        // Parse the scanned data
+        const scanData = parseScannedData(decodedText);
+        
+        if (!scanData || !scanData.id) {
+            showScanResult("Invalid QR code format. Please scan a valid student QR code.", "error");
+            return;
+        }
+        
+        // Store the scanned student data
+        currentScannedStudent = scanData;
+        
+        // Show confirmation dialog
+        showConfirmationDialog(scanData);
+    }
+    
+    // Show confirmation dialog
+    function showConfirmationDialog(studentData) {
+        dialogStudentId.textContent = `ID: ${studentData.id}`;
+        dialogStudentName.textContent = `Name: ${studentData.name}`;
+        confirmationDialog.classList.add('active');
+        
+        // Pause the scanner
+        if (html5QrcodeScanner) {
+            html5QrcodeScanner.pause();
+        }
+    }
+    
+    // Hide confirmation dialog
+    function hideConfirmationDialog() {
+        confirmationDialog.classList.remove('active');
+        currentScannedStudent = null;
+        
+        // Resume the scanner
+        if (html5QrcodeScanner) {
+            html5QrcodeScanner.resume();
+        }
+    }
+    
+    // Handle scan failure
+    function onScanFailure(error) {
+        // Expected to be called often, don't show errors
+    }
+    
+    // Parse scanned data from QR code
+    function parseScannedData(text) {
+        // Expected format: "ID: [id], Name: [name]"
+        const idMatch = text.match(/ID: ([^,]+), Name: (.+)/);
+        if (idMatch && idMatch.length >= 3) {
+            return {
+                id: idMatch[1].trim(),
+                name: idMatch[2].trim()
+            };
+        }
+        
+        // Alternative format: just the ID
+        if (text.trim().length > 0) {
+            // Try to find student by ID
+            const student = students.find(s => s.id === text.trim());
+            if (student) {
+                return student;
+            }
+            return { id: text.trim(), name: 'Unknown' };
+        }
+        
+        return null;
+    }
+    
+    // Record attendance by sending data to Google Sheets
+    async function recordAttendance(studentData, action) {
+        const sheetId = sheetIdInput.value.trim();
+        const scriptUrl = scriptUrlInput.value.trim();
+        
+        if (!sheetId || !scriptUrl) {
+            showScanResult("Google Sheets not configured. Please set up Sheet ID and Script URL.", "error");
+            return;
+        }
+        
+        try {
+            showScanResult(`Recording ${action.toLowerCase()} for ${studentData.name} (${studentData.id})...`, "info");
+            
+            // Get current date and time
+            const now = new Date();
+            const dateStr = now.toISOString().split('T')[0];
+            const timeStr = now.toTimeString().split(' ')[0];
+            
+            // Create form data
+            const formData = new FormData();
+            formData.append('sheetId', sheetId);
+            formData.append('studentId', studentData.id);
+            formData.append('studentName', studentData.name);
+            formData.append('date', dateStr);
+            formData.append('time', timeStr);
+            formData.append('timestamp', now.toISOString());
+            formData.append('action', action);
+            
+            // Send to Google Apps Script
+            const response = await fetch(scriptUrl, {
+                method: 'POST',
+                body: formData
+            });
+            
+            const result = await response.text();
+            
+            if (result.includes('SUCCESS')) {
+                showScanResult(`${action} recorded for ${studentData.name} at ${timeStr}`, action === 'TIME_IN' ? 'time-in' : 'time-out');
+            } else {
+                showScanResult(`Error: ${result}`, "error");
+            }
+        } catch (error) {
+            console.error('Error recording attendance:', error);
+            showScanResult('Error recording attendance: ' + error.message, "error");
+        }
+    }
+    
+    // Show scan result
+    function showScanResult(text, type) {
+        resultText.textContent = text;
+        scanResultDiv.style.display = 'block';
+        scanResultDiv.className = `scan-result ${type}`;
+        
+        // Auto-hide after 5 seconds
+        setTimeout(() => {
+            scanResultDiv.style.display = 'none';
+        }, 5000);
+    }
+    
+    // Generate QR codes
+    generateBtn.addEventListener('click', function() {
+        const studentData = studentDataTextarea.value.trim();
+        
+        if (!studentData) {
+            showMessage('Please enter student data.', 'error');
+            return;
+        }
+        
+        students = parseStudentData(studentData);
+        
+        if (students.length === 0) {
+            showMessage('No valid student data found. Please check your input format.', 'error');
+            return;
+        }
+        
+        if (students.length > 50) {
+            showMessage('You can only generate up to 50 QR codes at once. The first 50 students will be processed.', 'error');
+            students.splice(50);
+        }
+        
+        generateQRCodes(students);
+        showMessage(`Successfully generated ${students.length} QR codes!`, 'success');
+        
+        // Initialize scanner after generating QR codes
+        
+    });
+    
+    // Clear all input and QR codes
+    clearBtn.addEventListener('click', function() {
+        studentDataTextarea.value = '';
+        clearQRCodes();
+        hideMessage();
+        students = [];
+        qrCodeDataUrls = {};
+        
+        if (html5QrcodeScanner) {
+            try {
+                html5QrcodeScanner.clear();
+            } catch (e) {
+                console.log("Error clearing scanner:", e);
+            }
+        }
+    });
+    
+    // Load sample data
+    sampleBtn.addEventListener('click', function() {
+        const sampleData = `00001, Kenneth Esperanza
+00002 Clyde Perez
+00003, Maria Garcia
+00004 Antonio Lopez
+00005, Sofia Rodriguez
+00006 Carlos Martinez`;
+
+        studentDataTextarea.value = sampleData;
+        hideMessage();
+    });
+    
+    // Export to Google Sheets
+    exportBtn.addEventListener('click', async function() {
+        if (students.length === 0) {
+            showMessage('Please generate QR codes first.', 'error');
+            return;
+        }
+        
+        const sheetId = sheetIdInput.value.trim();
+        if (!sheetId) {
+            showMessage('Please enter a Google Sheet ID.', 'error');
+            return;
+        }
+        
+        const scriptUrl = scriptUrlInput.value.trim();
+        if (!scriptUrl) {
+            showMessage('Please enter your Apps Script URL.', 'error');
+            return;
+        }
+        
+        const sheetName = sheetNameInput.value.trim() || 'Attendance';
+        
+        showMessage('Exporting to Google Sheets...', 'success');
+        
+        // Call the export function
+        await exportToSheets(sheetId, sheetName, scriptUrl);
+    });
+    
+    // Time In button click
+    timeInBtn.addEventListener('click', function() {
+        if (currentScannedStudent) {
+            recordAttendance(currentScannedStudent, 'TIME_IN');
+            hideConfirmationDialog();
+        }
+    });
+    
+    // Time Out button click
+    timeOutBtn.addEventListener('click', function() {
+        if (currentScannedStudent) {
+            recordAttendance(currentScannedStudent, 'TIME_OUT');
+            hideConfirmationDialog();
+        }
+    });
+    
+    // Cancel button click
+    cancelBtn.addEventListener('click', function() {
+        hideConfirmationDialog();
+    });
+    
+    // Parse student data from text input
+    function parseStudentData(data) {
+        const lines = data.split('\n');
+        const students = [];
+        
+        for (const line of lines) {
+            if (line.trim() === '') continue;
+            
+            // Try comma separation first
+            if (line.includes(',')) {
+                const parts = line.split(',');
+                if (parts.length >= 2) {
+                    const id = parts[0].trim();
+                    const name = parts.slice(1).join(',').trim();
+                    
+                    if (id && name) {
+                        students.push({ id, name });
+                        continue;
+                    }
+                }
+            }
+            
+            // If no comma or invalid format, try space separation
+            const spaceIndex = line.indexOf(' ');
+            if (spaceIndex !== -1) {
+                const id = line.substring(0, spaceIndex).trim();
+                const name = line.substring(spaceIndex + 1).trim();
+                
+                if (id && name) {
+                    students.push({ id, name });
+                    continue;
+                }
+            }
+            
+            // If we get here, the line format is invalid
+            console.warn('Skipping invalid line:', line);
+        }
+        
+        return students;
+    }
+    
+    // Generate QR codes for each student
+    function generateQRCodes(students) {
+        clearQRCodes();
+        qrCodeDataUrls = {};
+        
+        students.forEach(student => {
+            // Create QR card
+            const qrCard = document.createElement('div');
+            qrCard.className = 'qr-card';
+            
+            // Create QR code container
+            const qrCodeDiv = document.createElement('div');
+            qrCodeDiv.className = 'qr-code';
+            qrCodeDiv.id = `qr-${student.id}`;
+            
+            // Generate QR code with standard format
+            const qrText = `ID: ${student.id}, Name: ${student.name}`;
+            const qrCode = new QRCode(qrCodeDiv, {
+                text: qrText,
+                width: 120,
+                height: 120
+            });
+            
+            // Store QR code data URL for export
+            setTimeout(() => {
+                const canvas = qrCodeDiv.querySelector('canvas');
+                if (canvas) {
+                    qrCodeDataUrls[student.id] = canvas.toDataURL('image/png');
+                }
+            }, 100);
+            
+            // Create student info container
+            const studentInfo = document.createElement('div');
+            studentInfo.className = 'student-info';
+            
+            const idElement = document.createElement('div');
+            idElement.className = 'student-id';
+            idElement.textContent = student.id;
+            
+            const nameElement = document.createElement('div');
+            nameElement.className = 'student-name';
+            nameElement.textContent = student.name;
+            
+            // Append elements to card
+            studentInfo.appendChild(idElement);
+            studentInfo.appendChild(nameElement);
+            
+            qrCard.appendChild(qrCodeDiv);
+            qrCard.appendChild(studentInfo);
+            
+            // Add card to container
+            qrContainer.appendChild(qrCard);
+        });
+    }
+    
+    // Clear all generated QR codes
+    function clearQRCodes() {
+        while (qrContainer.firstChild) {
+            qrContainer.removeChild(qrContainer.firstChild);
+        }
+        
+        const placeholder = document.createElement('p');
+        placeholder.id = 'placeholder';
+        placeholder.textContent = 'QR codes will appear here after generation.';
+        qrContainer.appendChild(placeholder);
+    }
+    
+    // Show message
+    function showMessage(text, type) {
+        messageDiv.textContent = text;
+        messageDiv.className = `message ${type}`;
+        messageDiv.style.display = 'block';
+        
+        // Auto-hide success messages after 5 seconds
+        if (type === 'success') {
+            setTimeout(() => {
+                hideMessage();
+            }, 5000);
+        }
+    }
+    
+    // Hide message
+    function hideMessage() {
+        messageDiv.style.display = 'none';
+    }
+    
+    // Export to Google Sheets using a form submission method
+    async function exportToSheets(sheetId, sheetName, scriptUrl) {
+        try {
+            showMessage('Preparing export data...', 'success');
+            
+            // Prepare the data for sending
+            const studentsWithQRCodes = students.map(student => ({
+                id: student.id,
+                name: student.name,
+                qrCode: qrCodeDataUrls[student.id]
+            }));
+            
+            // Create a hidden form to submit the data
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = scriptUrl;
+            form.target = '_blank';
+            form.style.display = 'none';
+            
+            // Add sheetId field
+            const sheetIdField = document.createElement('input');
+            sheetIdField.type = 'hidden';
+            sheetIdField.name = 'sheetId';
+            sheetIdField.value = sheetId;
+            form.appendChild(sheetIdField);
+            
+            // Add sheetName field
+            const sheetNameField = document.createElement('input');
+            sheetNameField.type = 'hidden';
+            sheetNameField.name = 'sheetName';
+            sheetNameField.value = sheetName;
+            form.appendChild(sheetNameField);
+            
+            // Add students data field
+            const dataField = document.createElement('input');
+            dataField.type = 'hidden';
+            dataField.name = 'data';
+            dataField.value = JSON.stringify(studentsWithQRCodes);
+            form.appendChild(dataField);
+            
+            // Add form to document and submit
+            document.body.appendChild(form);
+            form.submit();
+            
+            // Remove form after submission
+            setTimeout(() => {
+                document.body.removeChild(form);
+            }, 1000);
+            
+            showMessage('Export window opened. Processing your data...', 'success');
+            
+        } catch (error) {
+            console.error('Error exporting to Google Sheets:', error);
+            showMessage('Error exporting to Google Sheets: ' + error.message, 'error');
+        }
+    }
+
+    // Floating Action Button: Scroll to top
+    fab.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 200) {
+            fab.style.display = 'flex';
+        } else {
+            fab.style.display = 'none';
+        }
+    });
+    initScanner();
+});
+
+</script>
+</body> 
+</html>
